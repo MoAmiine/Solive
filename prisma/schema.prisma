@@ -11,3 +11,111 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+enum Role {
+  ADMIN
+  CONDUCTEUR
+  CHEF_CHANTIER
+}
+
+enum StatutChantier {
+  PLANIFIE
+  EN_COURS
+  SUSPENDU
+  TERMINE
+}
+
+enum GraviteIncident {
+  FAIBLE
+  MOYENNE
+  CRITIQUE
+}
+
+enum EtatNonConformite {
+  OUVERTE
+  EN_CORRECTION
+  CLOTUREE
+}
+
+model User {
+  id        String   @id @default(uuid())
+  nom       String
+  prenom    String
+  email     String
+  role      Role     @default(CHEF_CHANTIER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  chantiersConduits Chantier[]          @relation("ConducteurChantiers")
+  chantiersAffectes Chantier[]          @relation("ChefChantiers")
+  rapports          RapportJournalier[]
+  incidentsDeclares NonConformite[]     @relation("AuteurIncidents")
+  incidentsClotures NonConformite[]     @relation("ClotureIncidents")
+}
+
+model Chantier {
+  id               String         @id @default(uuid())
+  nom              String
+  ville            String
+  adresse          String
+  statut           StatutChantier @default(PLANIFIE)
+  dateDebut        DateTime
+  dateFinPrevue    DateTime?
+  avancementGlobal Int            @default(0)
+  conducteurId     String
+  chefChantierId   String?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  conducteur   User                @relation("ConducteurChantiers", fields: [conducteurId], references: [id])
+  chefChantier User?               @relation("ChefChantiers", fields: [chefChantierId], references: [id])
+  lots         LotTechnique[]
+  rapports     RapportJournalier[]
+  incidents    NonConformite[]
+}
+
+model LotTechnique {
+  id          String   @id @default(uuid())
+  chantierId  String
+  nom         String
+  budgetPrevu Float
+  avancement  Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  chantier Chantier @relation(fields: [chantierId], references: [id], onDelete: Cascade)
+}
+
+model RapportJournalier {
+  id                 String   @id @default(uuid())
+  chantierId         String
+  auteurId           String
+  date               DateTime
+  meteo              String
+  effectifPresent    Int
+  avancementConstate Int
+  commentaire        String?
+  createdAt          DateTime @default(now())
+
+  chantier Chantier @relation(fields: [chantierId], references: [id], onDelete: Cascade)
+  auteur   User     @relation(fields: [auteurId], references: [id])
+}
+
+model NonConformite {
+  id                 String            @id @default(uuid())
+  chantierId         String
+  auteurId           String
+  titre              String
+  description        String
+  gravite            GraviteIncident
+  etat               EtatNonConformite @default(OUVERTE)
+  commentaireCloture String?
+  clotureParId       String?
+  clotureLe          DateTime?
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+
+  chantier   Chantier @relation(fields: [chantierId], references: [id], onDelete: Cascade)
+  auteur     User     @relation("AuteurIncidents", fields: [auteurId], references: [id])
+  cloturePar User?    @relation("ClotureIncidents", fields: [clotureParId], references: [id])
+}
