@@ -9,6 +9,16 @@ async function bootstrap(): Promise<void> {
 
   app.setGlobalPrefix('api');
 
+  const frontendUrl =
+    configService.get<string>('FRONTEND_URL') ?? 'http://localhost:3000';
+
+  app.enableCors({
+    origin: frontendUrl,
+    methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Authorization', 'Content-Type'],
+    credentials: true,
+  });
+
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
