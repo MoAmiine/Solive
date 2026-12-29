@@ -1,13 +1,18 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post, Req } from '@nestjs/common';
-import { Request } from 'express';
-import { JwtPayload } from '../common/interfaces/jwt-payload.interface';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
+import { CurrentUser } from '../common/decorators/current-user.decorator';
+import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
+import type { JwtPayload } from '../common/interfaces/jwt-payload.interface';
 import { PublicUser } from '../users/users.service';
 import { AuthService, LoginResponse } from './auth.service';
 import { LoginDto } from './dto/login.dto';
-
-interface AuthenticatedRequest extends Request {
-  user: JwtPayload;
-}
 
 @Controller('auth')
 export class AuthController {
@@ -19,8 +24,9 @@ export class AuthController {
     return this.authService.login(dto);
   }
 
+  @UseGuards(JwtAuthGuard)
   @Get('me')
-  me(@Req() req: AuthenticatedRequest): Promise<PublicUser> {
-    return this.authService.getMe(req.user.sub);
+  me(@CurrentUser() user: JwtPayload): Promise<PublicUser> {
+    return this.authService.getMe(user.sub);
   }
 }
