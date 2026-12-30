@@ -6,6 +6,7 @@ import { AuthModule } from './auth/auth.module';
 import { ConfigModule } from '@nestjs/config';
 import { PrismaModule } from './prisma/prisma.module';
 import { ChantiersModule } from './chantiers/chantiers.module';
+import { LotsModule } from './lots/lots.module';
 
 @Module({
   imports: [
@@ -14,6 +15,7 @@ import { ChantiersModule } from './chantiers/chantiers.module';
     UsersModule,
     AuthModule,
     ChantiersModule,
+    LotsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
